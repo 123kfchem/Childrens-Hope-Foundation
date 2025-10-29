@@ -1,0 +1,106 @@
+from django.db import models
+from django.contrib.auth import get_user_model
+from orphanages.models import Need
+
+User = get_user_model()
+
+
+class Donation(models.Model):
+    """Donations made by donors to fulfill needs"""
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('in_progress', 'In Progress'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled'),
+    ]
+    
+    DONATION_TYPES = [
+        ('item', 'Item Donation'),
+        ('money', 'Monetary Donation'),
+        ('service', 'Service/Volunteer'),
+    ]
+    
+    donor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='donations')
+    need = models.ForeignKey(Need, on_delete=models.CASCADE, related_name='donations')
+    donation_type = models.CharField(max_length=20, choices=DONATION_TYPES, default='item')
+    quantity = models.IntegerField(default=1)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    notes = models.TextField(blank=True)
+    estimated_delivery = models.DateField(blank=True, null=True)
+    actual_delivery = models.DateField(blank=True, null=True)
+    proof_image = models.ImageField(upload_to='donations/', blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = "Donation"
+        verbose_name_plural = "Donations"
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.donor.username} donated to {self.need.title}"
+    
+    def save(self, *args, **kwargs):
+        """Auto-update need fulfillment when donation is completed"""
+        super().save(*args, **kwargs)
+        
+        # If donation is completed, update the need's quantity received
+        if self.status == 'completed' and self.donation_type in ['item', 'service']:
+            self.need.quantity_received += self.quantity
+            
+            # Check if need is fully fulfilled
+            if self.need.quantity_received >= self.need.quantity_needed:
+                self.need.fulfilled = True
+                self.need.save()
+
+
+class Notification(models.Model):
+    """Notifications for users"""
+    NOTIFICATION_TYPES = [
+        ('donation_received', 'Donation Received'),
+        ('donation_completed', 'Donation Completed'),
+        ('need_posted', 'New Need Posted'),
+        ('need_fulfilled', 'Need Fulfilled'),
+        ('orphanage_approved', 'Orphanage Approved'),
+        ('donation_update', 'Donation Update'),
+    ]
+    
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
+    notification_type = models.CharField(max_length=50, choices=NOTIFICATION_TYPES)
+    title = models.CharField(max_length=200)
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+    related_url = models.URLField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = "Notification"
+        verbose_name_plural = "Notifications"
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.user.username} - {self.title}"
+
+
+class TransparencyReport(models.Model):
+    """Transparency reports showing donation impact"""
+    orphanage = models.ForeignKey('orphanages.Orphanage', on_delete=models.CASCADE, related_name='reports')
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    report_period_start = models.DateField()
+    report_period_end = models.DateField()
+    total_donations_received = models.IntegerField(default=0)
+    total_amount_received = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    items_received = models.TextField(help_text="List of items received")
+    impact_description = models.TextField(help_text="How donations were used")
+    report_image = models.ImageField(upload_to='reports/', blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = "Transparency Report"
+        verbose_name_plural = "Transparency Reports"
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.orphanage.name} - {self.title}"

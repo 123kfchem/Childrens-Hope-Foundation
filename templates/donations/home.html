@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Children's Hope Donation{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Make a Real Impact</h1>
+        <p>Connect with children's homes and help fulfill their urgent needs</p>
+    </div>
+</div>
+
+<div class="container">
+    <section class="hero">
+        <div class="card">
+            <h2 class="text-center">Welcome to Children's Hope</h2>
+            <p class="text-center">A transparent platform connecting donors with registered orphanages. Every donation counts!</p>
+        </div>
+    </section>
+
+    <section class="urgent-needs">
+        <h2 class="text-center mb-2">🔔 Urgent Needs</h2>
+        <div class="card-grid">
+            {% for need in needs %}
+            <div class="card searchable-item">
+                <h3>{{ need.title }}</h3>
+                <p class="category-badge">{{ need.get_category_display }}</p>
+                <p class="priority-badge priority-{% if need.priority >= 8 %}high{% elif need.priority >= 5 %}medium{% else %}low{% endif %}">
+                    Priority: {{ need.priority }}/10
+                </p>
+                <p>{{ need.description|truncatewords:20 }}</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="{{ need.progress_percentage|default:0 }}"></div>
+                </div>
+                <p><strong>{{ need.quantity_received }}</strong> / {{ need.quantity_needed }} items</p>
+                <div class="flex space-between mt-1">
+                    <a href="{% url 'orphanage_detail' need.orphanage.pk %}" class="btn btn-outline">{{ need.orphanage.name }}</a>
+                    <a href="{% url 'need_detail' need.pk %}" class="btn btn-primary">Donate Now</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="card">
+                <p class="text-center">No urgent needs at the moment. Check back later!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="orphanages">
+        <h2 class="text-center mb-2">🏠 Featured Orphanages</h2>
+        <div class="card-grid">
+            {% for orphanage in orphanages %}
+            <div class="card searchable-item">
+                {% if orphanage.image %}
+                    <img src="{{ orphanage.image.url }}" alt="{{ orphanage.name }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 5px; margin-bottom: 1rem;">
+                {% endif %}
+                <h3>{{ orphanage.name }}</h3>
+                <p>{{ orphanage.description|truncatewords:20 }}</p>
+                <p><strong>📍 {{ orphanage.address }}</strong></p>
+                <p><strong>👶 {{ orphanage.total_children }} children</strong></p>
+                <div class="flex space-between mt-1">
+                    <span class="status-badge status-approved">{{ orphanage.get_status_display }}</span>
+                    <a href="{% url 'orphanage_detail' orphanage.pk %}" class="btn btn-primary">View Details</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="card">
+                <p class="text-center">No orphanages available at the moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-2">
+            <a href="{% url 'orphanage_list' %}" class="btn btn-outline">View All Orphanages</a>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3 class="counter" data-target="{{ needs.count }}">{{ needs.count }}</h3>
+                <p>Active Needs</p>
+            </div>
+            <div class="stat-card">
+                <h3 class="counter" data-target="{{ orphanages.count }}">{{ orphanages.count }}</h3>
+                <p>Orphanages</p>
+            </div>
+            <div class="stat-card">
+                <h3>100%</h3>
+                <p>Transparent</p>
+            </div>
+            <div class="stat-card">
+                <h3>∞</h3>
+                <p>Impact</p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        animateCounters();
+        
+        // Set progress bar widths
+        document.querySelectorAll('.progress-fill').forEach(function(element) {
+            var percentage = parseFloat(element.getAttribute('data-percentage')) || 0;
+            element.style.width = Math.round(percentage) + '%';
+        });
+    });
+</script>
+{% endblock %}
+

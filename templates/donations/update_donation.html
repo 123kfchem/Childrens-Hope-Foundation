@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Donation{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin-top: 3rem;">
+    <div class="card">
+        <h2 class="text-center mb-2">Update Donation Status</h2>
+        
+        <div class="card mb-2">
+            <h3>Donation Details</h3>
+            <p><strong>Need:</strong> {{ donation.need.title }}</p>
+            <p><strong>Orphanage:</strong> {{ donation.need.orphanage.name }}</p>
+            <p><strong>Donation Type:</strong> {{ donation.get_donation_type_display }}</p>
+            <p><strong>Quantity:</strong> {{ donation.quantity }}</p>
+            {% if donation.amount %}
+                <p><strong>Amount:</strong> ${{ donation.amount }}</p>
+            {% endif %}
+            <p><strong>Current Status:</strong> <span class="status-badge status-{{ donation.status }}">{{ donation.get_status_display }}</span></p>
+            {% if donation.notes %}
+                <p><strong>Notes:</strong> {{ donation.notes }}</p>
+            {% endif %}
+        </div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="status">Update Status</label>
+                <select id="status" name="status" required>
+                    <option value="pending" {% if donation.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="in_progress" {% if donation.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                    <option value="completed" {% if donation.status == 'completed' %}selected{% endif %}>Completed</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="proof_image">Proof of Delivery (Optional)</label>
+                <input type="file" id="proof_image" name="proof_image" accept="image/*">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Update Status</button>
+        </form>
+        
+        <div class="text-center mt-1">
+            <a href="{% url 'my_donations' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

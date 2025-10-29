@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Urgent Needs - Children's Hope{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 2rem;">
+    <h1 class="text-center mb-2">Urgent Needs</h1>
+    
+    <div class="card mb-2">
+        <form method="get" style="display: flex; gap: 1rem; align-items: end;">
+            <div class="form-group" style="flex: 2;">
+                <label for="search">Search</label>
+                <input type="text" id="search" name="search" class="search-input" value="{{ search_query }}" placeholder="Search needs...">
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                    <option value="">All Categories</option>
+                    <option value="food" {% if selected_category == 'food' %}selected{% endif %}>Food</option>
+                    <option value="clothing" {% if selected_category == 'clothing' %}selected{% endif %}>Clothing</option>
+                    <option value="school_supplies" {% if selected_category == 'school_supplies' %}selected{% endif %}>School Supplies</option>
+                    <option value="medical" {% if selected_category == 'medical' %}selected{% endif %}>Medical</option>
+                    <option value="toys" {% if selected_category == 'toys' %}selected{% endif %}>Toys</option>
+                    <option value="other" {% if selected_category == 'other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+    </div>
+
+    {% if needs %}
+        <div class="card-grid">
+            {% for need in needs %}
+            <div class="card searchable-item">
+                <h3>{{ need.title }}</h3>
+                <p class="category-badge">{{ need.get_category_display }}</p>
+                <p class="priority-badge priority-{% if need.priority >= 8 %}high{% elif need.priority >= 5 %}medium{% else %}low{% endif %}">
+                    Priority: {{ need.priority }}/10
+                </p>
+                <p>{{ need.description|truncatewords:25 }}</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ need.progress_percentage }}%"></div>
+                </div>
+                <p><strong>{{ need.quantity_received }}</strong> / {{ need.quantity_needed }} items</p>
+                <p><small>Posted by: {{ need.orphanage.name }}</small></p>
+                <div class="flex space-between mt-1">
+                    <a href="{% url 'orphanage_detail' need.orphanage.pk %}" class="btn btn-outline">View Orphanage</a>
+                    <a href="{% url 'need_detail' need.pk %}" class="btn btn-primary">Donate</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card text-center">
+            <p>No needs found matching your criteria.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Review Orphanage - {{ orphanage.name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin-top: 2rem;">
+    <div class="card">
+        {% if orphanage.image %}
+            <img src="{{ orphanage.image.url }}" alt="{{ orphanage.name }}" style="width: 100%; height: 300px; object-fit: cover; border-radius: 5px; margin-bottom: 2rem;">
+        {% endif %}
+        
+        <h2>{{ orphanage.name }}</h2>
+        <p><strong>Contact Person:</strong> {{ orphanage.contact_person }}</p>
+        <p><strong>Email:</strong> {{ orphanage.email }}</p>
+        <p><strong>Phone:</strong> {{ orphanage.phone }}</p>
+        <p><strong>Address:</strong> {{ orphanage.address }}</p>
+        <p><strong>Total Children:</strong> {{ orphanage.total_children }}</p>
+        <p><strong>Registration Number:</strong> {{ orphanage.registration_number }}</p>
+        
+        <hr>
+        
+        <h3>Description</h3>
+        <p>{{ orphanage.description }}</p>
+        
+        <h3>Review Action</h3>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="approved" id="status_input">
+            <button type="button" class="btn btn-success" onclick="document.getElementById('status_input').value='approved'; this.form.submit();">
+                Approve
+            </button>
+            <button type="button" class="btn btn-danger" onclick="document.getElementById('status_input').value='rejected'; this.form.submit();">
+                Reject
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

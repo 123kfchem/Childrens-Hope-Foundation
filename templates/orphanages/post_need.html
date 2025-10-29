@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Post Need - {{ orphanage.name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 700px; margin-top: 2rem;">
+    <div class="card">
+        <h2 class="text-center mb-2">Post a New Need</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                    <option value="">Select Category</option>
+                    <option value="food">Food & Groceries</option>
+                    <option value="clothing">Clothing</option>
+                    <option value="school_supplies">School Supplies</option>
+                    <option value="medical">Medical Supplies</option>
+                    <option value="toys">Toys & Entertainment</option>
+                    <option value="furniture">Furniture</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="5" required></textarea>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="quantity_needed">Quantity Needed</label>
+                    <input type="number" id="quantity_needed" name="quantity_needed" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="priority">Priority (1-10)</label>
+                    <input type="number" id="priority" name="priority" min="1" max="10" value="5">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Post Need</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
