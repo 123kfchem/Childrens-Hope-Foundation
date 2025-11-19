@@ -3,8 +3,11 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.views.decorators.http import require_POST
+from accounts.models import Donor
+from django.contrib.auth import login
 from .models import Orphanage, OrphanageUser, Need
 from donations.models import Donation, Notification
+from django.urls import reverse
 
 
 def orphanage_list(request):
@@ -48,6 +51,106 @@ def orphanage_detail(request, pk):
     })
 
 
+def orphanage_signup(request):
+    """Signup for orphanage managers using approved orphanage email."""
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        email = request.POST.get('email')
+        password1 = request.POST.get('password1')
+        password2 = request.POST.get('password2')
+
+        if not all([username, email, password1, password2]):
+            messages.error(request, 'Please fill in all fields.')
+            return render(request, 'orphanages/signup.html')
+
+        if password1 != password2:
+            messages.error(request, 'Passwords do not match.')
+            return render(request, 'orphanages/signup.html')
+
+        orphanage = Orphanage.objects.filter(email=email, status='approved').first()
+        if not orphanage:
+            messages.error(request, 'No approved orphanage found for this email.')
+            return render(request, 'orphanages/signup.html')
+
+        if Donor.objects.filter(username=username).exists():
+            messages.error(request, 'Username already exists.')
+            return render(request, 'orphanages/signup.html')
+
+        if Donor.objects.filter(email=email).exists():
+            messages.error(request, 'An account with this email already exists.')
+            return render(request, 'orphanages/signup.html')
+
+        user = Donor.objects.create_user(
+            username=username,
+            email=email,
+            password=password1
+        )
+        OrphanageUser.objects.create(user=user, orphanage=orphanage, is_manager=True)
+
+        messages.success(request, 'Account created! You can now log in.')
+        login(request, user)
+        return redirect('orphanage_dashboard')
+
+    return render(request, 'orphanages/signup.html')
+
+
+@login_required
+def register_orphanage(request):
+    """Allow a logged-in user to register an orphanage (pending approval)."""
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        description = request.POST.get('description')
+        contact_person = request.POST.get('contact_person')
+        email = request.POST.get('email')
+        phone = request.POST.get('phone')
+        address = request.POST.get('address')
+        registration_number = request.POST.get('registration_number')
+        image = request.FILES.get('image')
+
+        if not all([name, description, contact_person, email, phone, address, registration_number]):
+            messages.error(request, 'Please fill in all required fields.')
+            return render(request, 'orphanages/register.html')
+
+        if Orphanage.objects.filter(registration_number=registration_number).exists():
+            messages.error(request, 'An orphanage with this registration number already exists.')
+            return render(request, 'orphanages/register.html')
+
+        orphanage = Orphanage.objects.create(
+            name=name,
+            description=description,
+            contact_person=contact_person,
+            email=email,
+            phone=phone,
+            address=address,
+            image=image,
+            registration_number=registration_number,
+            status='pending',
+            created_by=request.user,
+        )
+
+        # Link the user as manager for the newly created orphanage
+        OrphanageUser.objects.create(user=request.user, orphanage=orphanage, is_manager=True)
+
+        # Notify admins about new registration
+        from django.contrib.auth import get_user_model
+        from donations.models import Notification
+        AdminUserModel = get_user_model()
+        admin_users = AdminUserModel.objects.filter(is_staff=True)
+        for admin in admin_users:
+            Notification.objects.create(
+                user=admin,
+                notification_type='donation_update',
+                title='New orphanage registration pending approval',
+                message=f'"{orphanage.name}" has been registered and awaits your review.',
+                related_url=request.build_absolute_uri(reverse('approve_orphanage', args=[orphanage.pk]))
+            )
+
+        messages.success(request, 'Your orphanage has been submitted for approval. You will be notified once approved.')
+        return redirect('home')
+
+    return render(request, 'orphanages/register.html')
+
+
 @login_required
 def orphanage_dashboard(request):
     """Dashboard for orphanage managers"""
@@ -56,6 +159,9 @@ def orphanage_dashboard(request):
         return redirect('home')
     
     orphanage = request.user.orphanage_profile.orphanage
+    if orphanage.status != 'approved':
+        messages.warning(request, 'Your orphanage is not approved yet. Please wait for admin approval.')
+        return redirect('home')
     needs = orphanage.needs.all().order_by('-created_at')
     donations = Donation.objects.filter(need__orphanage=orphanage).order_by('-created_at')[:10]
     

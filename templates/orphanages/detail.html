@@ -9,6 +9,20 @@
         width: 100%;
         border-radius: 10px;
     }
+    .progress-bar {
+        background: #eeeeee;
+        border-radius: 10px;
+        height: 12px;
+        width: 100%;
+        overflow: hidden;
+    }
+    .progress-fill {
+        background: #4caf50;
+        height: 100%;
+        width: 0;
+        border-radius: 10px;
+        transition: width 0.3s ease;
+    }
 </style>
 {% endblock %}
 
@@ -33,7 +47,7 @@
         
         {% if orphanage.latitude and orphanage.longitude %}
             <h3>Location</h3>
-            <div id="map"></div>
+            <div id="map" data-lat="{{ orphanage.latitude }}" data-lng="{{ orphanage.longitude }}"></div>
         {% endif %}
     </div>
     
@@ -46,7 +60,7 @@
                 <p class="category-badge">{{ need.get_category_display }}</p>
                 <p>{{ need.description|truncatewords:20 }}</p>
                 <div class="progress-bar">
-                    <div class="progress-fill" style="width: {{ need.progress_percentage }}%"></div>
+                    <div class="progress-fill" data-width="{{ need.progress_percentage|default:0 }}"></div>
                 </div>
                 <p><strong>{{ need.quantity_received }}</strong> / {{ need.quantity_needed }} items</p>
                 <a href="{% url 'need_detail' need.pk %}" class="btn btn-primary">Help Out</a>
@@ -61,18 +75,39 @@
 {% if orphanage.latitude and orphanage.longitude %}
 <script>
     function initMap() {
-        const location = {lat: {{ orphanage.latitude }}, lng: {{ orphanage.longitude }}};
-        const map = new google.maps.Map(document.getElementById('map'), {
+        const mapEl = document.getElementById('map');
+        if (!mapEl) return;
+        const lat = parseFloat(mapEl.getAttribute('data-lat'));
+        const lng = parseFloat(mapEl.getAttribute('data-lng'));
+        if (isNaN(lat) || isNaN(lng)) return;
+        const location = { lat: lat, lng: lng };
+        const map = new google.maps.Map(mapEl, {
             zoom: 15,
             center: location
         });
-        const marker = new google.maps.Marker({
+        new google.maps.Marker({
             position: location,
             map: map
         });
     }
+    window.initMap = initMap;
+    // Expose initMap globally because Google Maps callback looks it up on window
 </script>
 <script src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&callback=initMap" async defer></script>
 {% endif %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var fills = document.querySelectorAll('.progress-fill');
+        for (var i = 0; i < fills.length; i++) {
+            var el = fills[i];
+            var w = el.getAttribute('data-width');
+            if (w !== null && w !== '') {
+                el.style.width = String(w) + '%';
+            }
+        }
+    });
+    
+</script>
 {% endblock %}
 

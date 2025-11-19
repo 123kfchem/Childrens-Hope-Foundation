@@ -22,6 +22,9 @@
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'my_donations' %}">My Donations</a></li>
                     <li><a href="{% url 'profile' %}">Profile</a></li>
+                    {% if not user.orphanage_profile %}
+                        <li><a href="{% url 'register_orphanage' %}">Register Orphanage</a></li>
+                    {% endif %}
                     {% if user.is_staff or user.admin_profile %}
                         <li><a href="{% url 'admin_dashboard' %}">Admin</a></li>
                     {% endif %}
@@ -31,6 +34,7 @@
                     <li><a href="{% url 'logout' %}">Logout</a></li>
                 {% else %}
                     <li><a href="{% url 'login' %}">Login</a></li>
+                    <li><a href="{% url 'orphanage_signup' %}">Orphanage Signup</a></li>
                     <li><a href="{% url 'signup' %}" class="btn-primary">Sign Up</a></li>
                 {% endif %}
             </ul>
@@ -87,6 +91,104 @@
 
     <script src="{% static 'js/script.js' %}"></script>
     {% block extra_js %}{% endblock %}
+    <script>
+    (function() {
+        function getCookie(name) {
+            var cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                var cookies = document.cookie.split(';');
+                for (var i = 0; i < cookies.length; i++) {
+                    var cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Floating Chatbot
+        var btn = document.createElement('button');
+        btn.className = 'chat-fab';
+        btn.setAttribute('aria-label', 'Open chat');
+        btn.innerHTML = '💬';
+
+        var box = document.createElement('section');
+        box.className = 'chatbox';
+        box.setAttribute('aria-label', 'Chat window');
+        box.innerHTML = ''+
+          '<div class="chatbox-inner">\
+             <header class="chatbox-header">\
+               <div class="chatbox-title">🤖 Hope Assistant</div>\
+               <button class="chatbox-close" aria-label="Minimize">×</button>\
+             </header>\
+             <div class="chatbox-body">\
+               <div class="chatlog" aria-live="polite"></div>\
+             </div>\
+             <form class="chatbox-form" autocomplete="off">\
+               <textarea class="chat-input" placeholder="Type a message" rows="1" required></textarea>\
+               <div class="chat-hint">Press Enter to send • Shift+Enter for newline</div>\
+             </form>\
+           </div>';
+
+        document.body.appendChild(btn);
+        document.body.appendChild(box);
+
+        var chatlog = box.querySelector('.chatlog');
+        var form = box.querySelector('.chatbox-form');
+        var input = box.querySelector('.chat-input');
+        var closeBtn = box.querySelector('.chatbox-close');
+
+        function setOpen(open) {
+            if (open) {
+                box.classList.add('open');
+                btn.classList.add('hide');
+                input.focus();
+            } else {
+                box.classList.remove('open');
+                btn.classList.remove('hide');
+            }
+        }
+
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+        }
+
+        function appendBubble(text, role) {
+            var div = document.createElement('div');
+            div.className = 'bubble ' + (role === 'user' ? 'user' : 'bot');
+            div.textContent = text;
+            chatlog.appendChild(div);
+            chatlog.scrollTop = chatlog.scrollHeight;
+        }
+
+        function sendMessage() {
+            var text = input.value.trim();
+            if (!text) return;
+            appendBubble(text, 'user');
+            input.value = '';
+            autoResize(input);
+
+            var csrfToken = getCookie('csrftoken');
+            fetch('{% url "chatbot_reply" %}', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrfToken },
+                body: new URLSearchParams({ message: text })
+            })
+            .then(function(res){ return res.json(); })
+            .then(function(data){ appendBubble((data && data.reply) || 'Sorry, no response.', 'bot'); })
+            .catch(function(){ appendBubble('Sorry, something went wrong. Please try again.', 'bot'); });
+        }
+
+        btn.addEventListener('click', function(){ setOpen(true); });
+        closeBtn.addEventListener('click', function(){ setOpen(false); });
+        form.addEventListener('submit', function(e){ e.preventDefault(); sendMessage(); });
+        input.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }});
+        input.addEventListener('input', function(){ autoResize(input); });
+    })();
+    </script>
 </body>
 </html>
 

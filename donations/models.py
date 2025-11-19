@@ -1,6 +1,8 @@
 from django.db import models
+from decimal import Decimal
 from django.contrib.auth import get_user_model
 from orphanages.models import Need
+from typing import cast, Any
 
 User = get_user_model()
 
@@ -23,7 +25,7 @@ class Donation(models.Model):
     donor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='donations')
     need = models.ForeignKey(Need, on_delete=models.CASCADE, related_name='donations')
     donation_type = models.CharField(max_length=20, choices=DONATION_TYPES, default='item')
-    quantity = models.IntegerField(default=1)
+    quantity = models.IntegerField(default=1)  # type: ignore[arg-type]
     amount = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     notes = models.TextField(blank=True)
@@ -39,7 +41,7 @@ class Donation(models.Model):
         ordering = ['-created_at']
     
     def __str__(self):
-        return f"{self.donor.username} donated to {self.need.title}"
+        return f"{self.donor} donated to {self.need}"
     
     def save(self, *args, **kwargs):
         """Auto-update need fulfillment when donation is completed"""
@@ -47,12 +49,13 @@ class Donation(models.Model):
         
         # If donation is completed, update the need's quantity received
         if self.status == 'completed' and self.donation_type in ['item', 'service']:
-            self.need.quantity_received += self.quantity
+            need = cast(Any, self.need)
+            need.quantity_received += self.quantity
             
             # Check if need is fully fulfilled
-            if self.need.quantity_received >= self.need.quantity_needed:
-                self.need.fulfilled = True
-                self.need.save()
+            if need.quantity_received >= need.quantity_needed:
+                need.fulfilled = True
+            need.save()
 
 
 class Notification(models.Model):
@@ -70,7 +73,7 @@ class Notification(models.Model):
     notification_type = models.CharField(max_length=50, choices=NOTIFICATION_TYPES)
     title = models.CharField(max_length=200)
     message = models.TextField()
-    is_read = models.BooleanField(default=False)
+    is_read = models.BooleanField(default=False)  # type: ignore[arg-type]
     related_url = models.URLField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
@@ -80,7 +83,7 @@ class Notification(models.Model):
         ordering = ['-created_at']
     
     def __str__(self):
-        return f"{self.user.username} - {self.title}"
+        return f"{self.user} - {self.title}"
 
 
 class TransparencyReport(models.Model):
@@ -90,8 +93,8 @@ class TransparencyReport(models.Model):
     description = models.TextField()
     report_period_start = models.DateField()
     report_period_end = models.DateField()
-    total_donations_received = models.IntegerField(default=0)
-    total_amount_received = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    total_donations_received = models.IntegerField(default=0)  # type: ignore[arg-type]
+    total_amount_received = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0'))
     items_received = models.TextField(help_text="List of items received")
     impact_description = models.TextField(help_text="How donations were used")
     report_image = models.ImageField(upload_to='reports/', blank=True, null=True)

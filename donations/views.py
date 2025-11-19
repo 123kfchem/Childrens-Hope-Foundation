@@ -6,6 +6,13 @@ from orphanages.models import Orphanage, Need
 from .models import Donation, Notification, TransparencyReport
 from accounts.models import Donor
 from django.urls import reverse
+from django.http import JsonResponse
+import os
+
+try:
+    from openai import OpenAI
+except Exception:  # pragma: no cover
+    OpenAI = None
 
 
 def home(request):
@@ -18,6 +25,35 @@ def home(request):
         'orphanages': featured_orphanages
     })
 
+def chatbot_reply(request):
+    """Proxy user message to OpenAI and return a reply (JSON)."""
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+    user_message = (request.POST.get('message') or '').strip()
+    if not user_message:
+        return JsonResponse({'error': 'Empty message'}, status=400)
+
+    api_key = os.environ.get('OPENAI_API_KEY')
+    if OpenAI is None or not api_key:
+        return JsonResponse({'reply': "The assistant isn't configured. Set OPENAI_API_KEY."})
+
+    try:
+        client = OpenAI(api_key=api_key)
+        response = client.chat.completions.create(
+            model='gpt-4o-mini',
+            messages=[
+                {'role': 'system', 'content': 'You are a concise, friendly assistant for a charity donation site.'},
+                {'role': 'user', 'content': user_message},
+            ],
+            temperature=0.6,
+            max_tokens=300,
+        )
+        reply_content = response.choices[0].message.content if getattr(response, 'choices', None) else ''
+        reply_text = (reply_content or '').strip() or 'Sorry, I could not generate a response.'
+        return JsonResponse({'reply': reply_text})
+    except Exception:
+        return JsonResponse({'reply': 'Sorry, something went wrong while contacting the assistant.'})
 
 @login_required
 def needs_list(request):
@@ -180,6 +216,22 @@ def approve_orphanage(request, pk):
         orphanage.status = status
         orphanage.save()
         
+        # Notify the creator about the decision
+        if orphanage.created_by:
+            note_title = 'Orphanage approved' if status == 'approved' else 'Orphanage rejected'
+            note_msg = (
+                f'Your orphanage "{orphanage.name}" has been approved and you can now access the dashboard.'
+                if status == 'approved'
+                else f'Your orphanage "{orphanage.name}" has been rejected.'
+            )
+            Notification.objects.create(
+                user=orphanage.created_by,
+                notification_type='orphanage_approved',
+                title=note_title,
+                message=note_msg,
+                related_url=reverse('orphanage_dashboard') if status == 'approved' else ''
+            )
+
         messages.success(request, f'Orphanage "{orphanage.name}" {status}')
         return redirect('admin_dashboard')
     

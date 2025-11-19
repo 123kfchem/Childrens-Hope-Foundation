@@ -57,11 +57,19 @@ def donor_login(request):
         if user is not None:
             login(request, user)
             messages.success(request, f'Welcome back, {user.username}!')
-            
+
+            # Ensure staff/superusers have an AdminUser profile
+            if (user.is_staff or user.is_superuser) and not hasattr(user, 'admin_profile'):
+                AdminUser.objects.create(user=user, is_super_admin=user.is_superuser)
+
             # Redirect based on user type
             if hasattr(user, 'orphanage_profile'):
+                orphanage = user.orphanage_profile.orphanage
+                if orphanage.status != 'approved':
+                    messages.warning(request, 'Your orphanage is not approved yet. You will be notified once approved.')
+                    return redirect('home')
                 return redirect('orphanage_dashboard')
-            elif hasattr(user, 'admin_profile'):
+            elif user.is_staff or hasattr(user, 'admin_profile'):
                 return redirect('admin_dashboard')
             else:
                 return redirect('home')

@@ -1,6 +1,6 @@
 from django.urls import path
 from .views import home, needs_list, need_detail, my_donations, update_donation_status
-from .views import admin_dashboard, approve_orphanage, transparency_reports, view_report
+from .views import admin_dashboard, approve_orphanage, transparency_reports, view_report, chatbot_reply
 from django.contrib.auth.decorators import login_required
 
 urlpatterns = [
@@ -13,5 +13,6 @@ urlpatterns = [
     path('admin/approve/<int:pk>/', login_required(approve_orphanage), name='approve_orphanage'),
     path('reports/', transparency_reports, name='transparency_reports'),
     path('reports/<int:pk>/', view_report, name='view_report'),
+    path('api/chatbot/', chatbot_reply, name='chatbot_reply'),
 ]
 
