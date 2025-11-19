@@ -102,6 +102,34 @@ Childrens-Home-Donation/
 3. **Monitor donations** and system analytics
 4. **View reports** and ensure transparency
 
+   🤖 Chatbot Assistance
+
+Our platform includes an interactive chatbot to guide donors, orphanages, and admins through common tasks and questions.
+
+💬 Key Capabilities
+
+Instant guidance for donors
+“How do I donate?” → Step-by-step donation instructions
+“Where do donations go?” → Information on orphanage support
+“How do I register?” → Account creation guidance
+   Orphanage support
+“How to post needs?” → Instructions for adding urgent requirements
+“How to track donations?” → Viewing donations for your orphanage
+
+Admin assistance
+“How to approve orphanages?” → Guidance for admin tasks
+“How to view reports?” → Instructions for transparency and analytics
+Fallback AI responses
+
+For any question not predefined, the chatbot uses OpenAI GPT-4o-mini to generate friendly and helpful answers.
+
+   🛠 How to Use
+Navigate to the Chatbot widget on the homepage or dashboard.
+Type your question or issue into the chatbox.
+The assistant responds instantly with either:
+A preset answer for common questions, or
+A smart AI response for anything else.
+
 ## 📝 Environment Variables
 
 Create a `.env` file in the project root for production settings:
