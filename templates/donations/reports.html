@@ -14,7 +14,11 @@
                 <div>
                     <h3>{{ report.title }}</h3>
                     <p><strong>Orphanage:</strong> {{ report.orphanage.name }}</p>
-                    <p><strong>Period:</strong> {{ report.report_period_start|date:"M d, Y" }} - {{ report.report_period_end|date:"M d, Y" }}</p>
+                    {% if report.donation %}
+                        <p><strong>Donor:</strong> {{ report.donation.donor.username }}</p>
+                        <p><strong>Donation Date:</strong> {{ report.donation.created_at|date:"F d, Y" }}</p>
+                    {% endif %}
+                    <p><strong>Report Period:</strong> {{ report.report_period_start|date:"M d, Y" }} - {{ report.report_period_end|date:"M d, Y" }}</p>
                     <p>{{ report.description|truncatewords:50 }}</p>
                 </div>
                 <div class="text-right">

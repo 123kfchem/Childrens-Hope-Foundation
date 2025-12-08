@@ -6,14 +6,18 @@
 <div class="container" style="max-width: 700px; margin-top: 2rem;">
     <div class="card">
         <h2 class="text-center mb-2">My Profile</h2>
-        <form method="post" enctype="multipart/form-data">
+        <form method="post" enctype="multipart/form-data" class="profile-form">
             {% csrf_token %}
             
-            {% if user.profile_picture %}
-                <div class="text-center mb-2">
-                    <img src="{{ user.profile_picture.url }}" alt="Profile Picture" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover;">
-                </div>
-            {% endif %}
+            <div class="profile-avatar">
+                {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" alt="Profile Picture">
+                {% else %}
+                    <div class="avatar-placeholder" aria-label="Profile placeholder">
+                        <span>{{ user.first_name|default:user.username|first|upper }}</span>
+                    </div>
+                {% endif %}
+            </div>
             
             <div class="form-group">
                 <label for="profile_picture">Profile Picture</label>
@@ -23,11 +27,12 @@
             <div class="form-grid">
                 <div class="form-group">
                     <label for="first_name">First Name</label>
-                    <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}" required>
+                    <input type="text" id="first_name" value="{{ user.first_name }}" class="readonly-input" disabled>
+                    <small>Contact support to update your name.</small>
                 </div>
                 <div class="form-group">
                     <label for="last_name">Last Name</label>
-                    <input type="text" id="last_name" name="last_name" value="{{ user.last_name }}" required>
+                    <input type="text" id="last_name" value="{{ user.last_name }}" class="readonly-input" disabled>
                 </div>
             </div>
             
@@ -44,7 +49,8 @@
             
             <div class="form-group">
                 <label for="phone_number">Phone Number</label>
-                <input type="tel" id="phone_number" name="phone_number" value="{{ user.phone_number }}">
+                <input type="tel" id="phone_number" value="{{ user.phone_number }}" class="readonly-input" disabled>
+                <small>Phone numbers are locked for security.</small>
             </div>
             
             <div class="form-group">

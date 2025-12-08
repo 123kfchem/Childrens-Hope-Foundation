@@ -148,3 +148,17 @@ function handleSearch() {
 
 document.addEventListener('DOMContentLoaded', handleSearch);
 
+// Register service worker for PWA functionality
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/service-worker.js')
+        .then(function(registration) {
+            // Service worker registration successful
+            // console.log('ServiceWorker registration successful with scope: ', registration.scope);
+        })
+        .catch(function(error) {
+            // Service worker registration failed
+            // console.log('ServiceWorker registration failed:', error);
+        });
+    });
+}

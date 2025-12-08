@@ -93,14 +93,12 @@ def profile(request):
     user = request.user
     
     if request.method == 'POST':
-        user.first_name = request.POST.get('first_name', user.first_name)
-        user.last_name = request.POST.get('last_name', user.last_name)
         user.email = request.POST.get('email', user.email)
-        user.phone_number = request.POST.get('phone_number', user.phone_number)
         user.address = request.POST.get('address', user.address)
         
-        if 'profile_picture' in request.FILES:
-            user.profile_picture = request.FILES['profile_picture']
+        uploaded_image = request.FILES.get('profile_picture')
+        if uploaded_image:
+            user.profile_picture = uploaded_image
         
         user.save()
         messages.success(request, 'Profile updated successfully')

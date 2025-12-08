@@ -178,6 +178,10 @@ For production deployment:
 - **Notification**: User notifications
 - **TransparencyReport**: Impact reports from orphanages
 
+### AI Chatbot
+- **AI chatbot**: Will help people to understand how to donate to several orphanages
+
+
 ## 🤝 Contributing
 
 Contributions are welcome! Please fork the repository and create a pull request.

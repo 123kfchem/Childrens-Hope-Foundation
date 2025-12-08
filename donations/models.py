@@ -28,6 +28,7 @@ class Donation(models.Model):
     quantity = models.IntegerField(default=1)  # type: ignore[arg-type]
     amount = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    admin_approved = models.BooleanField(default=False)  # type: ignore[arg-type]
     notes = models.TextField(blank=True)
     estimated_delivery = models.DateField(blank=True, null=True)
     actual_delivery = models.DateField(blank=True, null=True)
@@ -89,6 +90,7 @@ class Notification(models.Model):
 class TransparencyReport(models.Model):
     """Transparency reports showing donation impact"""
     orphanage = models.ForeignKey('orphanages.Orphanage', on_delete=models.CASCADE, related_name='reports')
+    donation = models.ForeignKey('Donation', on_delete=models.CASCADE, related_name='impact_reports', blank=True, null=True)
     title = models.CharField(max_length=200)
     description = models.TextField()
     report_period_start = models.DateField()

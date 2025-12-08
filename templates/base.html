@@ -8,17 +8,27 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
+<style>
+    
+</style>
 <body>
     <nav class="navbar">
         <div class="container">
             <div class="logo">
-                <h2>🧡 Children's Hope</h2>
+                <a href="{% url 'home' %}" aria-label="Children's Hope home">
+                    <img src="{% static 'images/logo.svg' %}" alt="Children's Hope logo">
+                    <div class="logo-text">
+                        <span class="logo-title">Children's Hope</span>
+                        <span class="logo-tagline">Donate • Empower • Inspire</span>
+                    </div>
+                </a>
             </div>
             <ul class="nav-menu">
                 <li><a href="{% url 'home' %}">Home</a></li>
                 <li><a href="{% url 'needs_list' %}">Urgent Needs</a></li>
                 <li><a href="{% url 'orphanage_list' %}">Orphanages</a></li>
                 <li><a href="{% url 'transparency_reports' %}">Impact Reports</a></li>
+                <li><a href="{% url 'orphanage_list' %}" class="btn-primary">Donate Now</a></li>
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'my_donations' %}">My Donations</a></li>
                     <li><a href="{% url 'profile' %}">Profile</a></li>
@@ -61,6 +71,24 @@
     <main class="main-content">
         {% block content %}{% endblock %}
     </main>
+<form action="">
+    <div class="form-reg">
+    <h1>Register It out at Childrens Hope Foundation</h1>
+    <p>Lets provide the needs for Kids</p>
+    <br>
+    <label for="fn">First name:</label>
+    <input type="text" id="fn" name="fn" placeholder="Enter your First Name">
+
+    <label for="ln">Last Name:</label>
+    <input type="text" id="ln" name="ln" placeholder="Enter your Last name.." maxlength="12">
+
+    <label for="email"> Email:</label>
+    <input type="text" id="email" name="email" placeholder="Enter your email">
+</form>
+    </div>
+
+
+    </div>
 
     <footer class="footer">
         <div class="container">
@@ -68,6 +96,12 @@
                 <div class="footer-section">
                     <h3>About Us</h3>
                     <p>Connecting donors with children's homes to make a real impact.</p>
+                    <p>Support our work
+                        <strong>Mpesa
+                            <br>
+                           <p>0792297069</p>
+                        </stron><
+                    </p>
                 </div>
                 <div class="footer-section">
                     <h3>Quick Links</h3>
@@ -79,8 +113,8 @@
                 </div>
                 <div class="footer-section">
                     <h3>Contact</h3>
-                    <p>Email: info@childrenshope.org</p>
-                    <p>Phone: +1-800-CHILDREN</p>
+                    <p>Email: hezekiahmonyancha60@gmail.com</p>
+                    <p>Phone: 0792297069</p>
                 </div>
             </div>
             <div class="footer-bottom">

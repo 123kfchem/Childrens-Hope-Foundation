@@ -66,6 +66,42 @@
     </div>
     
     <div class="card mt-2">
+        <h2>Pending Donations (Require Approval)</h2>
+        {% if pending_donations %}
+            {% for donation in pending_donations %}
+            <div class="card mt-1 donation-item" id="donation-{{ donation.pk }}">
+                <div class="flex space-between">
+                    <div>
+                        <h4>{{ donation.donor.username }}</h4>
+                        <p><strong>Donated to:</strong> {{ donation.need.title }}</p>
+                        <p><strong>Type:</strong> {{ donation.get_donation_type_display }}</p>
+                        {% if donation.quantity %}
+                        <p><strong>Quantity:</strong> {{ donation.quantity }}</p>
+                        {% endif %}
+                        {% if donation.amount %}
+                        <p><strong>Amount:</strong> ${{ donation.amount }}</p>
+                        {% endif %}
+                        {% if donation.notes %}
+                        <p><strong>Notes:</strong> {{ donation.notes|truncatewords:20 }}</p>
+                        {% endif %}
+                        <p><small><strong>Date:</strong> {{ donation.created_at|date:"M d, Y H:i" }}</small></p>
+                    </div>
+                    <div class="text-right">
+                        <span class="status-badge status-{{ donation.status }}">{{ donation.get_status_display }}</span>
+                        <form method="POST" action="{% url 'approve_donation' donation.pk %}" style="display: inline-block; margin-top: 1rem;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary approve-btn">Approve Donation</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No pending donations requiring approval.</p>
+        {% endif %}
+    </div>
+    
+    <div class="card mt-2">
         <h2>Recent Needs</h2>
         {% for need in needs %}
         <div class="card mt-1">
@@ -88,5 +124,25 @@
         {% endfor %}
     </div>
 </div>
+
+<script>
+// Hide donation item after approval button is clicked
+document.addEventListener('DOMContentLoaded', function() {
+    const approveForms = document.querySelectorAll('form[action*="approve-donation"]');
+    approveForms.forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            const donationItem = form.closest('.donation-item');
+            if (donationItem) {
+                // Hide the donation item immediately for better UX
+                donationItem.style.transition = 'opacity 0.3s';
+                donationItem.style.opacity = '0';
+                setTimeout(function() {
+                    donationItem.style.display = 'none';
+                }, 300);
+            }
+        });
+    });
+});
+</script>
 {% endblock %}
 

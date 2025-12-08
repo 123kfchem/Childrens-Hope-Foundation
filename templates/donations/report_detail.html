@@ -7,6 +7,14 @@
     <div class="card">
         <h2>{{ report.title }}</h2>
         <p><strong>Orphanage:</strong> {{ report.orphanage.name }}</p>
+        {% if report.donation %}
+            <p><strong>Donor:</strong> {{ report.donation.donor.username }}</p>
+            <p><strong>Donation Date:</strong> {{ report.donation.created_at|date:"F d, Y" }}</p>
+            <p><strong>Donation Type:</strong> {{ report.donation.get_donation_type_display }}</p>
+            {% if report.donation.quantity %}
+                <p><strong>Quantity:</strong> {{ report.donation.quantity }}</p>
+            {% endif %}
+        {% endif %}
         <p><strong>Report Period:</strong> {{ report.report_period_start|date:"F d, Y" }} - {{ report.report_period_end|date:"F d, Y" }}</p>
         <p><strong>Total Donations:</strong> {{ report.total_donations_received }}</p>
         {% if report.total_amount_received %}
@@ -26,6 +34,9 @@
         <p>{{ report.impact_description|linebreaks }}</p>
         
         <div class="text-center mt-2">
+            <a href="{% url 'download_report_pdf' report.pk %}" class="btn btn-primary" style="margin-right: 1rem;">
+                📥 Download PDF
+            </a>
             <a href="{% url 'transparency_reports' %}" class="btn btn-outline">Back to Reports</a>
         </div>
     </div>

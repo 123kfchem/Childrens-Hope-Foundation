@@ -99,7 +99,8 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     line-height: 1.6;
     color: var(--dark);
-    background-color: var(--light);
+    background: linear-gradient(120deg, #ff5252, #ffca28 45%, #42a5f5);
+    box-sizing: border-box;
 }
 
 .container {
@@ -110,8 +111,8 @@ body {
 
 /* Navbar */
 .navbar {
-    background: var(--white);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    background: linear-gradient(120deg, #ff5252, #ffca28 45%, #42a5f5);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -121,13 +122,42 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1rem 20px;
+    padding: 0.6rem 7px;
     position: relative;
 }
 
-.logo h2 {
+.logo a {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    text-decoration: none;
+}
+
+.logo img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.logo-title {
     color: var(--primary-color);
-    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.logo-tagline {
+    color: #6c7a89;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    font-size: 0.5rem;
+    font-style: none;
 }
 
 .nav-menu {
@@ -337,6 +367,38 @@ body {
 .form-group textarea:focus {
     outline: none;
     border-color: var(--primary-color);
+}
+
+.profile-form .profile-avatar {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.profile-avatar img,
+.avatar-placeholder {
+    width: 50px;
+    height: 50px;
+    border-radius: 100%;
+    object-fit: cover;
+    border: 4px solid rgba(63, 241, 28, 0.8);
+    box-shadow: 0 8px 20px rgba(21, 231, 238, 0.1);
+}
+
+.avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+    color: #fff;
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.readonly-input {
+    background: #f4f6fb;
+    color: #7b8794;
+    cursor: not-allowed;
 }
 
 .form-grid {
@@ -862,5 +924,12 @@ body {
     font-family: inherit;
 }
 
-/* removed chatbot styles */
+.form-reg{
+            border-radius: 12px yellowgreen;
+            position: center;
+            padding: 26px;
+            width: 50%;
+            margin: auto;
+
+}
 

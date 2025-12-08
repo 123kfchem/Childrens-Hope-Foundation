@@ -8,3 +8,4 @@ python-dotenv==1.0.0
 django-htmx==1.16.0
 twilio==8.10.0
 django-environ==0.4.54
+reportlab>=4.0.0

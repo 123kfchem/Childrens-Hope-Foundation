@@ -15,6 +15,7 @@
   "typeCheckingMode": "basic",
   "reportMissingImports": true,
   "reportMissingTypeStubs": false,
+  "reportMissingModuleSource": false,
   "pythonPlatform": "Windows",
   "venvPath": ".",
   "venv": "venv"
