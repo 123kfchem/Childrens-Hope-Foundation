@@ -220,4 +220,4 @@ To create a transparent, secure, and community-driven platform that connects gen
 
 ---
 
-**Made with 💖 using Django to bring hope and support to children in need.**
+**Made with 💖 By Erick Monyancha to bring hope and support to children in need.**
