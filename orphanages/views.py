@@ -96,7 +96,13 @@ def orphanage_signup(request):
 
 @login_required
 def register_orphanage(request):
-    """Allow a logged-in user to register an orphanage (pending approval)."""
+    """Allow an admin to register an orphanage (pending approval)."""
+    # Only admins (staff or admin_profile) can register orphanages
+    user = request.user
+    if not (user.is_staff or hasattr(user, 'admin_profile')):
+        messages.error(request, 'Only admins can register orphanages.')
+        return redirect('home')
+
     if request.method == 'POST':
         name = request.POST.get('name')
         description = request.POST.get('description')

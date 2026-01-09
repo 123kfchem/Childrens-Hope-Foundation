@@ -32,10 +32,9 @@
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'my_donations' %}">My Donations</a></li>
                     <li><a href="{% url 'profile' %}">Profile</a></li>
-                    {% if not user.orphanage_profile %}
-                        <li><a href="{% url 'register_orphanage' %}">Register Orphanage</a></li>
-                    {% endif %}
+                    {# Only admins can register orphanages #}
                     {% if user.is_staff or user.admin_profile %}
+                        <li><a href="{% url 'register_orphanage' %}">Register Orphanage</a></li>
                         <li><a href="{% url 'admin_dashboard' %}">Admin</a></li>
                     {% endif %}
                     {% if user.orphanage_profile %}
@@ -55,7 +54,7 @@
             </div>
         </div>
     </nav>
-
+    
     <!-- Messages -->
     {% if messages %}
         <div class="messages">
@@ -71,21 +70,7 @@
     <main class="main-content">
         {% block content %}{% endblock %}
     </main>
-<form action="">
-    <div class="form-reg">
-    <h1>Register It out at Childrens Hope Foundation</h1>
-    <p>Lets provide the needs for Kids</p>
-    <br>
-    <label for="fn">First name:</label>
-    <input type="text" id="fn" name="fn" placeholder="Enter your First Name">
 
-    <label for="ln">Last Name:</label>
-    <input type="text" id="ln" name="ln" placeholder="Enter your Last name.." maxlength="12">
-
-    <label for="email"> Email:</label>
-    <input type="text" id="email" name="email" placeholder="Enter your email">
-</form>
-    </div>
 
 
     </div>
@@ -111,6 +96,8 @@
                         <li><a href="{% url 'transparency_reports' %}">Impact Reports</a></li>
                     </ul>
                 </div>
+
+                
                 <div class="footer-section">
                     <h3>Contact</h3>
                     <p>Email: hezekiahmonyancha60@gmail.com</p>

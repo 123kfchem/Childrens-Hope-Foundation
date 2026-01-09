@@ -5,6 +5,14 @@
 {% block content %}
 <div class="container" style="margin-top: 2rem;">
     <h1 class="text-center mb-2">My Donations</h1>
+
+    <div class="donor-dashboard-message card">
+        <h2>You are making a real difference.</h2>
+        <p>
+            Browse current needs posted by registered institutions and choose where you would like to help.
+            Once a request is fulfilled, it is automatically removed to ensure transparency and accountability.
+        </p>
+    </div>
     
     <div class="card mb-2">
         <form method="get" style="display: flex; gap: 1rem; align-items: end;">
@@ -54,5 +62,19 @@
         </div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var donorMsg = document.querySelector('.donor-dashboard-message');
+        if (!donorMsg) return;
+
+        // Activate glow effect after slight delay for a nicer entrance
+        setTimeout(function () {
+            donorMsg.classList.add('glow-active');
+        }, 400);
+    });
+</script>
 {% endblock %}
 

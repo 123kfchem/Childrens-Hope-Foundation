@@ -173,7 +173,10 @@ def need_detail(request, pk):
             related_url=reverse('orphanage_dashboard')
         )
         
-        messages.success(request, f'Donation submitted successfully! Thank you for your generosity.')
+        messages.success(
+            request,
+            f'Thank you for donating to {need.orphanage.name}! Your support makes a real difference.'
+        )
         return redirect('my_donations')
     
     return render(request, 'donations/need_detail.html', {
@@ -421,7 +424,10 @@ def download_report_pdf(request, pk):
     normal_style.leading = 14
     
     # Title
-    elements.append(Paragraph("Children's Hope Foundation", title_style))
+    elements.append(Paragraph("Children's Hope Foundation", title_style(
+        fontColor=colors.HexColor('#86A4A6'),
+        parent=styles['Heading1']
+    )))
     elements.append(Paragraph("Transparency Report", ParagraphStyle(
         'Subtitle',
         parent=styles['Heading2'],
@@ -438,27 +444,27 @@ def download_report_pdf(request, pk):
     
     # Report Information
     info_data = [
-        ['<b>Orphanage:</b>', report.orphanage.name],
+        ['Orphanage:', report.orphanage.name],
     ]
     
     if report.donation:
         info_data.extend([
-            ['<b>Donor:</b>', report.donation.donor.username],
-            ['<b>Donation Date:</b>', report.donation.created_at.strftime('%B %d, %Y')],
-            ['<b>Donation Type:</b>', report.donation.get_donation_type_display()],
+            ['Donor:', report.donation.donor.username],
+            ['Donation Date:', report.donation.created_at.strftime('%B %d, %Y')],
+            ['Donation Type:', report.donation.get_donation_type_display()],
         ])
         if report.donation.quantity:
-            info_data.append(['<b>Quantity:</b>', str(report.donation.quantity)])
+            info_data.append(['Quantity:', str(report.donation.quantity)])
         if report.donation.amount:
-            info_data.append(['<b>Amount:</b>', f"${report.donation.amount}"])
+            info_data.append(['Amount:', f"${report.donation.amount}"])
     
     info_data.extend([
-        ['<b>Report Period:</b>', f"{report.report_period_start.strftime('%B %d, %Y')} - {report.report_period_end.strftime('%B %d, %Y')}"],
-        ['<b>Total Donations:</b>', str(report.total_donations_received)],
+        ['Report Period:', f"{report.report_period_start.strftime('%B %d, %Y')} - {report.report_period_end.strftime('%B %d, %Y')}"],
+        ['Total Donations:', str(report.total_donations_received)],
     ])
     
     if report.total_amount_received:
-        info_data.append(['<b>Total Amount:</b>', f"${report.total_amount_received}"])
+        info_data.append(['Total Amount:', f"${report.total_amount_received}"])
     
     info_table = Table(info_data, colWidths=[2*inch, 4*inch])
     info_table.setStyle(TableStyle([
