@@ -10,6 +10,26 @@
         <p>Connect with children's homes and help fulfill their urgent needs</p>
     </div>
 </div>
+<section class="founder-section">
+    <div class="founder-content">
+
+        <!-- Left: Messages -->
+        <div class="founder-messages">
+            <p class="message active">“Every child deserves love, dignity, and hope.”</p>
+            <p class="message">“Your support turns hunger into smiles.”</p>
+            <p class="message">“Together, we can change a child’s future.”</p>
+            <p class="message">“Small acts of kindness create lasting impact.”</p>
+        </div>
+
+        <!-- Right: Founder Image -->
+        <div class="founder-image">
+            <img src="images/founder.jpg" alt="Founder of Children's Hope Foundation">
+            <h4>Founder</h4>
+        </div>
+
+    </div>
+</section>
+
 
 <div class="container">
     <section class="hero">
@@ -119,6 +139,17 @@
             element.style.width = Math.round(percentage) + '%';
         });
     });
+    
+    const messages = document.querySelectorAll('.founder-messages .message');
+    let index = 0;
+
+    setInterval(() => {
+        messages[index].classList.remove('active');
+        index = (index + 1) % messages.length;
+        messages[index].classList.add('active');
+    }, 4000); // change message every 4 seconds
+
+
 </script>
 {% endblock %}
 
